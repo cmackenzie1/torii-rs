@@ -506,11 +506,9 @@ impl JwtConfig {
                 .map_err(|e| {
                     ValidationError::InvalidField(format!("Invalid RSA private key: {e}")).into()
                 }),
-            JwtAlgorithm::HS256 { secret_key } => {
-                EncodingKey::from_secret(secret_key).map_err(|e| {
-                    ValidationError::InvalidField(format!("Invalid HS256 secret key: {e}")).into()
-                })
-            }
+            JwtAlgorithm::HS256 { secret_key } => Ok(EncodingKey::from_secret(secret_key).expect(
+                "HS256 secret key is validated to be at least 32 bytes by JwtConfig::new_hs256",
+            )),
         }
     }
 
@@ -521,11 +519,9 @@ impl JwtConfig {
                 .map_err(|e| {
                     ValidationError::InvalidField(format!("Invalid RSA public key: {e}")).into()
                 }),
-            JwtAlgorithm::HS256 { secret_key } => {
-                DecodingKey::from_secret(secret_key).map_err(|e| {
-                    ValidationError::InvalidField(format!("Invalid HS256 secret key: {e}")).into()
-                })
-            }
+            JwtAlgorithm::HS256 { secret_key } => Ok(DecodingKey::from_secret(secret_key).expect(
+                "HS256 secret key is validated to be at least 32 bytes by JwtConfig::new_hs256",
+            )),
         }
     }
 
