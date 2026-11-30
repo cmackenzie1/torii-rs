@@ -61,7 +61,7 @@ mod tests {
 
         use sea_orm::{ConnectionTrait, Statement};
         let _ = db
-            .execute(Statement::from_string(
+            .execute_raw(Statement::from_string(
                 sea_orm::DatabaseBackend::Sqlite,
                 create_table.to_string(),
             ))

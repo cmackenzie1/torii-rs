@@ -36,14 +36,14 @@ testcontainers-modules = { version = "0.12.0", features = [
     "mariadb",
 ] }
 tracing-subscriber = { workspace = true }
-sqlx = { workspace = true, features = ["sqlite", "runtime-tokio-rustls"] }
+sqlx = { workspace = true, features = ["sqlite", "runtime-tokio", "tls-rustls"] }
 
 [features]
 default = ["password", "sqlite"]
 
 # storage backends
-sqlite = ["dep:torii-storage-sqlite", "dep:sqlx", "sqlx/sqlite", "sqlx/runtime-tokio-rustls"]
-postgres = ["dep:torii-storage-postgres", "dep:sqlx", "sqlx/postgres", "sqlx/runtime-tokio-rustls"]
+sqlite = ["dep:torii-storage-sqlite", "dep:sqlx", "sqlx/sqlite", "sqlx/runtime-tokio", "sqlx/tls-rustls"]
+postgres = ["dep:torii-storage-postgres", "dep:sqlx", "sqlx/postgres", "sqlx/runtime-tokio", "sqlx/tls-rustls"]
 
 # seaorm storage backends
 seaorm-sqlite = ["dep:torii-storage-seaorm", "dep:sea-orm", "torii-storage-seaorm/sqlite"]

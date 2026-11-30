@@ -17,18 +17,15 @@ impl PostgresMigrationManager {
 #[async_trait]
 impl MigrationManager<Postgres> for PostgresMigrationManager {
     async fn initialize(&self) -> Result<(), MigrationError> {
-        sqlx::query(
-            format!(
-                r#"
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            r#"
             CREATE TABLE IF NOT EXISTS {} (
                 version INTEGER PRIMARY KEY,
                 name TEXT NOT NULL,
                 applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );"#,
-                self.get_migration_table_name()
-            )
-            .as_str(),
-        )
+            self.get_migration_table_name()
+        )))
         .execute(&self.pool)
         .await?;
 
@@ -50,13 +47,10 @@ impl MigrationManager<Postgres> for PostgresMigrationManager {
                     .up(&mut *tx as &mut <Postgres as Database>::Connection)
                     .await?;
 
-                sqlx::query(
-                    format!(
-                        "INSERT INTO {} (version, name, applied_at) VALUES ($1, $2, $3)",
-                        self.get_migration_table_name()
-                    )
-                    .as_str(),
-                )
+                sqlx::query(sqlx::AssertSqlSafe(format!(
+                    "INSERT INTO {} (version, name, applied_at) VALUES ($1, $2, $3)",
+                    self.get_migration_table_name()
+                )))
                 .bind(migration.version())
                 .bind(migration.name())
                 .bind(Utc::now())
@@ -87,13 +81,10 @@ impl MigrationManager<Postgres> for PostgresMigrationManager {
                     .down(&mut *tx as &mut <Postgres as Database>::Connection)
                     .await?;
 
-                sqlx::query(
-                    format!(
-                        "DELETE FROM {} WHERE version = $1",
-                        self.get_migration_table_name()
-                    )
-                    .as_str(),
-                )
+                sqlx::query(sqlx::AssertSqlSafe(format!(
+                    "DELETE FROM {} WHERE version = $1",
+                    self.get_migration_table_name()
+                )))
                 .bind(migration.version())
                 .execute(&mut *tx)
                 .await?;
@@ -105,26 +96,20 @@ impl MigrationManager<Postgres> for PostgresMigrationManager {
     }
 
     async fn get_applied_migrations(&self) -> Result<Vec<MigrationRecord>, MigrationError> {
-        let records = sqlx::query_as::<_, MigrationRecord>(
-            format!(
-                "SELECT version, name, applied_at FROM {}",
-                self.get_migration_table_name()
-            )
-            .as_str(),
-        )
+        let records = sqlx::query_as::<_, MigrationRecord>(sqlx::AssertSqlSafe(format!(
+            "SELECT version, name, applied_at FROM {}",
+            self.get_migration_table_name()
+        )))
         .fetch_all(&self.pool)
         .await?;
         Ok(records)
     }
 
     async fn is_applied(&self, version: i64) -> Result<bool, MigrationError> {
-        let result: bool = sqlx::query_scalar(
-            format!(
-                "SELECT EXISTS(SELECT 1 FROM {} WHERE version = $1)",
-                self.get_migration_table_name()
-            )
-            .as_str(),
-        )
+        let result: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "SELECT EXISTS(SELECT 1 FROM {} WHERE version = $1)",
+            self.get_migration_table_name()
+        )))
         .bind(version)
         .fetch_one(&self.pool)
         .await?;
@@ -815,13 +800,15 @@ mod tests {
         let db_name = format!("torii_test_{}", rand::rng().random_range(1..i64::MAX));
 
         // Drop the database if it exists
-        sqlx::query(format!("DROP DATABASE IF EXISTS {db_name}").as_str())
-            .execute(&pool)
-            .await
-            .expect("Failed to drop database");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP DATABASE IF EXISTS {db_name}"
+        )))
+        .execute(&pool)
+        .await
+        .expect("Failed to drop database");
 
         // Create a new database for the test
-        sqlx::query(format!("CREATE DATABASE {db_name}").as_str())
+        sqlx::query(sqlx::AssertSqlSafe(format!("CREATE DATABASE {db_name}")))
             .execute(&pool)
             .await
             .expect("Failed to create database");
