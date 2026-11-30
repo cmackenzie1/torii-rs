@@ -4,7 +4,7 @@
 //! similar to Stripe's API. IDs are generated with at least 96 bits of entropy
 //! and are URL-safe.
 
-use rand::{TryRngCore, rngs::OsRng};
+use rand::{TryRng, rngs::SysRng};
 
 /// Generate a prefixed ID with at least 96 bits of entropy
 ///
@@ -22,7 +22,7 @@ use rand::{TryRngCore, rngs::OsRng};
 pub fn generate_prefixed_id(prefix: &str) -> String {
     // Generate 12 bytes (96 bits) of random data
     let mut bytes = [0u8; 12];
-    OsRng.try_fill_bytes(&mut bytes).unwrap();
+    SysRng.try_fill_bytes(&mut bytes).unwrap();
 
     // Encode to base58 URL-safe without padding
     let encoded = b58::encode(&bytes);
@@ -44,7 +44,7 @@ pub fn generate_prefixed_id_with_bytes(prefix: &str, bytes: usize) -> String {
     }
 
     let mut random_bytes = vec![0u8; bytes];
-    OsRng.try_fill_bytes(&mut random_bytes).unwrap();
+    SysRng.try_fill_bytes(&mut random_bytes).unwrap();
 
     let encoded = b58::encode(&random_bytes);
 

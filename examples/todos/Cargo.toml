@@ -16,7 +16,7 @@ torii-core = { path = "../../torii-core", version = "0.5.2" }
 # sqlx = { version = "0.8", features = ["sqlite", "runtime-tokio-rustls"] }
 
 # web server
-askama = "0.14"
+askama = "0.16"
 axum = { version = "0.8", features = ["macros"] }
 axum-extra = { version = "0.10", features = ["cookie", "typed-header"] }
 

@@ -16,7 +16,7 @@ tracing.workspace = true
 
 # Email functionality
 lettre = { version = "0.11", default-features = false, features = ["tokio1", "tokio1-rustls-tls", "smtp-transport", "sendmail-transport", "file-transport", "builder"] }
-askama = { version = "0.12", features = ["serde-json"] }
+askama = { version = "0.16", features = ["serde_json"] }
 regex.workspace = true
 
 [dev-dependencies]

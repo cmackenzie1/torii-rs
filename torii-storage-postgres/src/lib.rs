@@ -176,7 +176,7 @@ impl From<User> for PostgresUser {
 pub(crate) mod tests {
     use super::*;
     use crate::repositories::{PostgresSessionRepository, PostgresUserRepository};
-    use rand::Rng;
+    use rand::RngExt;
     use sqlx::types::chrono::Utc;
     use std::time::Duration;
     use torii_core::Session;
