@@ -19,7 +19,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.92.0
+          toolchain: 1.100.1
           targets: wasm32-unknown-unknown
 
       - name: Check torii-core for WASM
@@ -51,7 +51,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.92.0
+          toolchain: 1.100.1
           components: llvm-tools-preview, rustfmt, clippy
 
       - uses: taiki-e/install-action@cargo-llvm-cov
