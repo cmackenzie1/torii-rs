@@ -60,6 +60,7 @@ impl BruteForceProtectionRepository for SeaORMBruteForceRepository {
         email: &str,
         since: DateTime<Utc>,
     ) -> Result<AttemptStats, Error> {
+        use sea_orm::ExprTrait;
         use sea_orm::sea_query::Expr;
 
         // Query for count and max attempted_at

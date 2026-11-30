@@ -15,13 +15,13 @@ chrono.workspace = true
 rand.workspace = true
 serde_json.workspace = true
 uuid.workspace = true
-sea-orm = { version = "1.1.13", features = [
+sea-orm = { version = "2.0.4", features = [
     "runtime-tokio-rustls",
     "macros",
     "with-chrono",
     "with-uuid",
 ] }
-sea-orm-migration = { version = "1.1.13", features = ["runtime-tokio-rustls"] }
+sea-orm-migration = { version = "2.0.4", features = ["runtime-tokio-rustls"] }
 thiserror.workspace = true
 
 [dev-dependencies]
