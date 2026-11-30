@@ -142,4 +142,13 @@ mod tests {
         assert!(html.contains("https://example.com/magic/abc123"));
         assert!(html.contains("Test App"));
     }
+
+    #[tokio::test]
+    async fn test_render_html_unknown_template() {
+        let engine = AskamaTemplateEngine::new();
+        let result = engine
+            .render_html("does_not_exist", TemplateData::new())
+            .await;
+        assert!(result.is_err());
+    }
 }
