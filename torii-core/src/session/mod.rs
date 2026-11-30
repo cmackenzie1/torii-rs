@@ -26,7 +26,7 @@ use base64::{Engine, prelude::BASE64_URL_SAFE_NO_PAD};
 use chrono::{DateTime, Duration, Utc};
 #[cfg(feature = "jwt")]
 use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation, decode, encode};
-use rand::{TryRngCore, rngs::OsRng};
+use rand::{TryRng, rngs::SysRng};
 use secrecy::{ExposeSecret, SecretString};
 use serde::{Deserialize, Serialize};
 
@@ -48,7 +48,7 @@ fn generate_random_string(length: usize) -> String {
         panic!("Length must be at least 32");
     }
     let mut bytes = vec![0u8; length];
-    OsRng.try_fill_bytes(&mut bytes).unwrap();
+    SysRng.try_fill_bytes(&mut bytes).unwrap();
     BASE64_URL_SAFE_NO_PAD.encode(bytes)
 }
 
@@ -470,7 +470,7 @@ impl JwtConfig {
     /// minimum security requirements for HS256.
     #[cfg(test)]
     pub fn new_random_hs256() -> Self {
-        use rand::TryRngCore;
+        use rand::TryRng;
 
         let mut secret_key = vec![0u8; 32];
         rand::rng().try_fill_bytes(&mut secret_key).unwrap();
@@ -506,7 +506,11 @@ impl JwtConfig {
                 .map_err(|e| {
                     ValidationError::InvalidField(format!("Invalid RSA private key: {e}")).into()
                 }),
-            JwtAlgorithm::HS256 { secret_key } => Ok(EncodingKey::from_secret(secret_key)),
+            JwtAlgorithm::HS256 { secret_key } => {
+                EncodingKey::from_secret(secret_key).map_err(|e| {
+                    ValidationError::InvalidField(format!("Invalid HS256 secret key: {e}")).into()
+                })
+            }
         }
     }
 
@@ -517,7 +521,11 @@ impl JwtConfig {
                 .map_err(|e| {
                     ValidationError::InvalidField(format!("Invalid RSA public key: {e}")).into()
                 }),
-            JwtAlgorithm::HS256 { secret_key } => Ok(DecodingKey::from_secret(secret_key)),
+            JwtAlgorithm::HS256 { secret_key } => {
+                DecodingKey::from_secret(secret_key).map_err(|e| {
+                    ValidationError::InvalidField(format!("Invalid HS256 secret key: {e}")).into()
+                })
+            }
         }
     }
 

@@ -38,11 +38,11 @@ license = "MIT"
 
 [workspace.dependencies]
 async-trait = "0.1"
-base64 = "0.22"
+base64 = "0.23"
 chrono = { version = "0.4", features = ["serde"] }
 dashmap = "6.1"
-jsonwebtoken = "9.3"
-rand = "0.9"
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
+rand = "0.10"
 regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

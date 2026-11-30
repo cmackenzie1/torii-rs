@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use base64::{Engine, prelude::BASE64_URL_SAFE_NO_PAD};
 use chrono::{Duration, Utc};
-use rand::{TryRngCore, rngs::OsRng};
+use rand::{TryRng, rngs::SysRng};
 use sea_orm::ActiveValue::Set;
 use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
 use std::str::FromStr;
@@ -29,7 +29,7 @@ impl SeaORMTokenRepository {
     /// Generate a cryptographically secure random token with 256 bits of entropy
     fn generate_token() -> String {
         let mut bytes = [0u8; 32]; // 256 bits of entropy
-        OsRng
+        SysRng
             .try_fill_bytes(&mut bytes)
             .expect("Failed to generate random bytes - system RNG unavailable");
         BASE64_URL_SAFE_NO_PAD.encode(bytes)
