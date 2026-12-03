@@ -2,3 +2,7 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+
+# miniflare (via wrangler) pins ws 8.21.0, which has GHSA-37g9-w4hg-h9qr (CVE-2026-140009).
+overrides:
+  ws: 8.23.0
