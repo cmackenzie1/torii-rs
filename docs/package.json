@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Torii Documentation",
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.27.0",
   "scripts": {
     "dev": "wrangler dev",
     "build": "mdbook build",
